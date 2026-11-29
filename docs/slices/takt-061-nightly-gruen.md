@@ -123,3 +123,31 @@ Dateien von takt-062 hier, ausdrücklich als solche gekennzeichnet.
   fast-uri 3.1.9, source-map-js 1.2.4, js-yaml 4.3.2 (über @redocly/openapi-core 1.34.24).
 - Semgrep 1.177.0 mit `scripts/semgrep/rules.yml`: `Ran 7 rules on 505 files: 0 findings.` `p/typescript` liegt auf
   semgrep.dev und ist aus der Arbeitsumgebung nicht erreichbar; der Vollscan folgt über Akzeptanz 4.
+
+## Bericht
+
+```
+Slice: takt-061-nightly-gruen (gemeinsame PR mit takt-062)
+Done: gitleaks-Allowlist um drei wörtliche Zeilen erweitert (5 Fehlalarme auf alten Arbeitszweigen); 24 Advisories
+      durch Updates in den Caret-Bereichen geschlossen (hono, @hono/node-server, zod, vite, vitest, fast-uri,
+      source-map-js, js-yaml); audit-exceptions.json leer.
+Evidence: pnpm gates auf 0a6e9dd (mit takt-062) grün, exit 0, wörtlich:
+      packages/contract test: contract gate: ok
+      packages/domain test:       Tests  562 passed (562)
+      apps/web test:       Tests  1162 passed (1162)
+      apps/api test:       Tests  589 passed | 118 skipped (707)
+      apps/api test: operation-coverage: ok — every operationId is exercised by a test or pre-declared in the allowlist.
+      slice-scope: 17 changed file(s), all within "docs/slices/takt-061-nightly-gruen.md"'s "Files allowed" list (20 pattern(s)).
+      ✓ built in 660ms
+      mark-test-run: wrote /home/user/wt/takt061/.claude/state/last-test-run (clean tree) at commit 0a6e9dd, tree 794c149e732c…
+      in-process-e2e auf 54449f7 (Code identisch mit 0a6e9dd bis auf CHANGELOG-Prosa): 209 passed, 3 skipped, 1 failed.
+      Der eine Fehlschlag ist e2e/takt-050-seitenmodule.spec.ts T1 (Sonde für das Speicherbereinigungsverhalten des
+      Browsers, "not settled within 5000 ms"); er tritt mit dem Chromium der Arbeitsumgebung auch auf der unveränderten
+      Basis 42b16f8 auf (1 failed, 3 passed) und hängt damit an der Browserversion, nicht an dieser Änderung. CI läuft
+      mit dem gepinnten Playwright-Chromium.
+      Review in frischem Kontext: Blocker (Tor rot wegen abgelaufener Vertrags-Allowlist) durch takt-062 in derselben
+      PR erledigt; Major (Nachweis) mit diesem Bericht; zwei Minor zur Wortwahl (Caret statt Patch, neue optionale
+      wasm32-Pakete) in 54449f7 erledigt.
+Open: Akzeptanz 4 – manueller nightly-Lauf auf dem PR-Zweig; Lauf-ID folgt in der PR.
+Touched: siehe Files allowed (8 eigene Dateien, 9 aus takt-062)
+```
