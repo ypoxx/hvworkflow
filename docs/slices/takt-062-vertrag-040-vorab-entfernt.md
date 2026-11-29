@@ -76,4 +76,50 @@ deren Kerncode (AGENTS.md R6).
 
 ## Bericht
 
-(folgt nach dem Lauf von `pnpm gates` auf dem Commit dieser Scheibe)
+```
+Slice: takt-062-vertrag-040-vorab-entfernt
+Done: Vertrag 0.4.7: createMeeting (POST /meetings) und freezeMeetingConfig (POST /meetings/{meetingId}/config-freeze)
+      entfernt, mit ihren nur dort genutzten Schemas MeetingCreate und ConfigFreeze; allowlist.json leer; CHANGELOG
+      0.4.7; types.ts neu erzeugt; drei createMeeting-Zeilen aus limits034a entfernt; Version/Umfang in zwei
+      Vertragstests nachgezogen (0.4.7, 69 Operationen). Rechte, Kern, Dienst, Oberfläche unverändert.
+Kept: Meeting.clonedFromMeetingId/configFrozenAt/configHash, MeetingFormat, Permission-Werte admin.meetings.manage,
+      admin.config.freeze, admin.override, Event.type MeetingCreated und ConfigFrozen, Freeze-Prosa (siehe Nicht-Ziele).
+Evidence: pnpm gates auf 3fefd1d, Ausschnitt und Schluss wörtlich:
+      packages/contract test: contract gate: packages/contract/openapi.yaml (info.version 0.4.7, 69 operations)
+      packages/contract test:   ok    (a) info.version 0.4.7 = package.json version
+      packages/contract test:   ok    (b) CHANGELOG.md has a section for 0.4.7
+      packages/contract test:   ok    (c) openapi.yaml changed against merge base 42b16f8; version 0.4.6 -> 0.4.7
+      packages/contract test:   ok    (d) allowlist.json well-formed, 0 pre-declared operation(s), none expired (today 2026-11-29)
+      packages/contract test: contract gate: ok
+      packages/domain test:       Tests  562 passed (562)
+      apps/web test:       Tests  1162 passed (1162)
+      apps/api test:       Tests  589 passed | 118 skipped (707)
+      apps/api test: operation-coverage: 69 operations in the contract, 69 exercised by tests, 0 pre-declared in allowlist.json
+      apps/api test: operation-coverage: ok — every operationId is exercised by a test or pre-declared in the allowlist.
+      slice-scope: 9 file(s) outside "docs/slices/takt-061-nightly-gruen.md"'s "Files allowed" list:
+        apps/api/src/__tests__/contract.test.ts
+        apps/api/src/__tests__/limits034a.test.ts
+        apps/api/src/__tests__/takt-019-contract.test.ts
+        docs/slices/takt-062-vertrag-040-vorab-entfernt.md
+        packages/contract/CHANGELOG.md
+        packages/contract/allowlist.json
+        packages/contract/openapi.yaml
+        packages/contract/package.json
+        packages/contract/src/types.ts
+       ELIFECYCLE  Command failed with exit code 1.
+      Ursache: der Zweig heißt claude/takt-061-nightly-gitleaks, slice-scope bindet daher an die Spec takt-061, deren
+      Files allowed diese Scheibe nicht kennt. Keine Ursache in dieser Änderung; takt-061 bleibt laut Auftrag
+      unberührt. Gegenprobe gegen die eigene Spec und die restlichen Gate-Schritte auf demselben Commit, wörtlich:
+      node scripts/slice-scope.mjs --takt 062 --diff <die 9 Dateien von 3fefd1d>
+      slice-scope: 9 changed file(s), all within "docs/slices/takt-062-vertrag-040-vorab-entfernt.md"'s "Files allowed" list (9 pattern(s)).
+      Downgrade check: 33 spec(s) with a number 009-099, no unauthorised risk-class downgrade against docs/produktplan-beta.md.
+      metrics-allowlist: 6 metrics, 1 report(s), all within the allowlist.
+      plan-graph: ok.
+      # pass 359
+      # fail 0
+      ✓ built in 651ms
+      mark-test-run: wrote /home/user/wt/takt061/.claude/state/last-test-run (clean tree) at commit 3fefd1d, tree 2fdff58512fd…
+Open: slice-scope auf diesem Zweig rot, solange takt-061 und takt-062 auf einem Zweig liegen; Auflösung durch den
+      Orchestrator (eigener Zweig claude/takt-062-… oder Aufnahme in die Files allowed von takt-061).
+Touched: siehe Files allowed (9 Dateien, alle in 3fefd1d)
+```
