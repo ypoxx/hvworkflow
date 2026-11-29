@@ -119,7 +119,18 @@ Evidence: pnpm gates auf 3fefd1d, Ausschnitt und Schluss wörtlich:
       # fail 0
       ✓ built in 651ms
       mark-test-run: wrote /home/user/wt/takt061/.claude/state/last-test-run (clean tree) at commit 3fefd1d, tree 2fdff58512fd…
-Open: slice-scope auf diesem Zweig rot, solange takt-061 und takt-062 auf einem Zweig liegen; Auflösung durch den
-      Orchestrator (eigener Zweig claude/takt-062-… oder Aufnahme in die Files allowed von takt-061).
+Nachtrag (Orchestrator): aufgelöst durch Aufnahme der neun Dateien in die Files allowed von takt-061 (54449f7, gemeinsame
+      PR, begründet in takt-061). pnpm gates auf 54449f7 grün (exit 0), wörtlich:
+      packages/contract test: contract gate: ok
+      packages/domain test:       Tests  562 passed (562)
+      apps/web test:       Tests  1162 passed (1162)
+      apps/api test:       Tests  589 passed | 118 skipped (707)
+      apps/api test: operation-coverage: ok — every operationId is exercised by a test or pre-declared in the allowlist.
+      slice-scope: 17 changed file(s), all within "docs/slices/takt-061-nightly-gruen.md"'s "Files allowed" list (20 pattern(s)).
+      ✓ built in 786ms
+      mark-test-run: wrote /home/user/wt/takt061/.claude/state/last-test-run (clean tree) at commit 54449f7, tree 2fdff58512fd…
+      Review in frischem Kontext: kein Blocker, kein Major; zwei Minor (ADR-0015-Hinweis im CHANGELOG, dieser Nachweis)
+      und ein Nit (040c/040d) im Nachgang erledigt.
+Open: –
 Touched: siehe Files allowed (9 Dateien, alle in 3fefd1d)
 ```

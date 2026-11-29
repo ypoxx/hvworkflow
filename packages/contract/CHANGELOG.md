@@ -20,11 +20,16 @@ chose removal over a later deadline (29.11.2026). Both operations come back with
 as a contract step before its core code (AGENTS.md rule 6). Rights do not change: `ROLE_PERMISSIONS` stays as it is,
 and the permission identifiers stay in `Permission`.
 
+On ADR 0015: a removal is normally a breaking change that needs a minor step, a prior deprecation and an ADR
+reference. That does not apply here because these operations were never served (every call answered 404), so no
+client can break; the owner's decision of 29.11.2026 is the authority for skipping the deprecation step. This entry
+is not a precedent for removing an operation that is actually served.
+
 ### Removed
 
-- **`createMeeting`** (`POST /meetings`, pre-declared since 0.3.0 for slice 040) and its request body
+- **`createMeeting`** (`POST /meetings`, pre-declared since 0.3.0, assigned to slice 040c since 0.4.1) and its request body
   **`MeetingCreate`**, which nothing else referenced. `GET /meetings` (`listMeetings`) stays.
-- **`freezeMeetingConfig`** (`POST /meetings/{meetingId}/config-freeze`, pre-declared since 0.3.0 for slice 040)
+- **`freezeMeetingConfig`** (`POST /meetings/{meetingId}/config-freeze`, pre-declared since 0.3.0, assigned to slice 040d since 0.4.1)
   and its response **`ConfigFreeze`**, which nothing else referenced.
 - Both entries of **`allowlist.json`**; the list is empty.
 
