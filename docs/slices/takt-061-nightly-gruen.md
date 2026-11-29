@@ -148,6 +148,9 @@ Evidence: pnpm gates auf 0a6e9dd (mit takt-062) grün, exit 0, wörtlich:
       Review in frischem Kontext: Blocker (Tor rot wegen abgelaufener Vertrags-Allowlist) durch takt-062 in derselben
       PR erledigt; Major (Nachweis) mit diesem Bericht; zwei Minor zur Wortwahl (Caret statt Patch, neue optionale
       wasm32-Pakete) in 54449f7 erledigt.
-Open: Akzeptanz 4 – manueller nightly-Lauf auf dem PR-Zweig; Lauf-ID folgt in der PR.
+      Akzeptanz 4: nightly per workflow_dispatch auf claude/takt-061-nightly-gitleaks, Lauf 46289157150 (Nr. 70) auf
+      328772a: success (gitleaks über alle Zweige, Semgrep mit p/typescript und Hausregeln, pnpm audit). CI der PR
+      #183 auf 328772a grün: gates, e2e-http, stack-037a.
+Open: –
 Touched: siehe Files allowed (8 eigene Dateien, 9 aus takt-062)
 ```
