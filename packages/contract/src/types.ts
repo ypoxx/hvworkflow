@@ -828,11 +828,7 @@ export interface paths {
          */
         get: operations["listMeetings"];
         put?: never;
-        /**
-         * Create a meeting (Jahrgang anlegen), optionally cloned from an earlier one
-         * @description Since 0.3.0 (slice 040). Permission `admin.meetings.manage`. With `cloneFromMeetingId` the master data of that meeting (agenda items, units, podium seats) is copied; speakers, contributions, questions and events are never copied. Emits `MeetingCreated` (payload `clonedFromMeetingId` when cloned). A second legal entity is not modelled (ADR 0011, B-list).
-         */
-        post: operations["createMeeting"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1060,29 +1056,6 @@ export interface paths {
          * @description Since 0.3.0 (slice 026). Permission `admin.roles.manage`. Revocation is a new event, never a change to the assignment event (rule 7). `409` when already revoked. Takes effect on the subject's next request; the session block list (slice 029) ends a running session.
          */
         post: operations["revokeRole"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/meetings/{meetingId}/config-freeze": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Id of the meeting (Jahrgang), `Meeting.id` */
-                meetingId: components["parameters"]["MeetingId"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Freeze the configuration of a meeting (Konfigurationsfreeze) — emits `ConfigFrozen`
-         * @description Since 0.3.0 (slice 040; docs/rollen-und-rechtekonzept.md, "Eingefrorener Snapshot je HV-Jahrgang"). Permission `admin.config.freeze`. The service hashes the effective rights table, the transition table and the master data into `configHash`; after the freeze every master-data change is `409` R-ADM-03 unless the actor overrides with a reason (slice 040). `409` when already frozen.
-         */
-        post: operations["freezeMeetingConfig"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1530,16 +1503,6 @@ export interface components {
                 };
             };
         };
-        /** @description Since 0.3.0 (slice 040): body of `createMeeting` */
-        MeetingCreate: {
-            title: string;
-            /** Format: date */
-            date: string;
-            legalEntity?: string;
-            format?: components["schemas"]["MeetingFormat"];
-            /** @description Copy agenda items, units and podium seats from this meeting (Jahrgang klonen) */
-            cloneFromMeetingId?: string;
-        };
         AgendaItem: {
             id: string;
             number: number;
@@ -1629,14 +1592,6 @@ export interface components {
             /** Format: date-time */
             expiresAt?: string;
             deputyForSubjectId?: components["schemas"]["SubjectId"];
-        };
-        /** @description Since 0.3.0 (slice 040): result of `freezeMeetingConfig`, also mirrored on `Meeting.configFrozenAt`/`configHash` */
-        ConfigFreeze: {
-            meetingId: string;
-            /** Format: date-time */
-            frozenAt: string;
-            frozenBy: components["schemas"]["Actor"];
-            configHash: components["schemas"]["Sha256Hex"];
         };
         /** @description Since 0.3.0 (slice 029): response of `GET /auth/me`. Two variants, told apart by `scheme` — the name of the security scheme that authenticated the call (Codex round 5): `demoActor` has no session and therefore no token and no expiry; `session` always carries `subjectId`, `roles`, `expiresAt` and `csrfToken`, so a client under the cookie scheme can rely on the token. */
         Session: components["schemas"]["DemoSession"] | components["schemas"]["SignedInSession"];
@@ -4164,46 +4119,6 @@ export interface operations {
             503: components["responses"]["PersistenceBusy"];
         };
     };
-    createMeeting: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Client-generated key. A confirmed replay with the same key returns its original business result after current authorization, with current masking and actions. Keys survive a restart from slice 028 (persisted in the event envelope, `Event.idempotencyKey`). */
-                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description Since 0.3.0 (slice 029, ADR 0004): the CSRF token from `GET /auth/me` (`SignedInSession.csrfToken`), sent on every state-changing call made under the `session` scheme — the double-submit pattern: a cross-site form cannot add a custom request header, and a script from another origin forces a CORS preflight, so the header's presence plus the value check proves the request came from the application. The name `X-CSRF-Token` is the convention most frameworks and the OWASP cheat sheet use, so no client library needs configuration. Optional in 0.3.0 (the `session` scheme is not live); under `session` a missing or wrong token is 403 from slice 029 (rule id defined there — OpenAPI cannot make a header required for one security scheme only, so the document keeps it optional and the service decides); under `demoActor` it is ignored. Declared on every state-changing operation except `logout`, which takes `CsrfTokenRequired`; not on `seedDemo` (demo only). */
-                "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MeetingCreate"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    ETag: components["headers"]["ETagRequired"];
-                    "X-Server-Time": components["headers"]["X-Server-Time"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Meeting"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-            408: components["responses"]["RequestTimeout"];
-            413: components["responses"]["PayloadTooLarge"];
-            422: components["responses"]["Unprocessable"];
-            429: components["responses"]["TooManyRequests"];
-            500: components["responses"]["InternalError"];
-            503: components["responses"]["PersistenceBusy"];
-        };
-    };
     getMeetingById: {
         parameters: {
             query?: never;
@@ -4689,49 +4604,6 @@ export interface operations {
             404: components["responses"]["NotFound"];
             408: components["responses"]["RequestTimeout"];
             409: components["responses"]["Conflict"];
-            413: components["responses"]["PayloadTooLarge"];
-            422: components["responses"]["Unprocessable"];
-            429: components["responses"]["TooManyRequests"];
-            500: components["responses"]["InternalError"];
-            503: components["responses"]["PersistenceBusy"];
-        };
-    };
-    freezeMeetingConfig: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Client-generated key. A confirmed replay with the same key returns its original business result after current authorization, with current masking and actions. Keys survive a restart from slice 028 (persisted in the event envelope, `Event.idempotencyKey`). */
-                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-                /** @description Since 0.3.0 (slice 029, ADR 0004): the CSRF token from `GET /auth/me` (`SignedInSession.csrfToken`), sent on every state-changing call made under the `session` scheme — the double-submit pattern: a cross-site form cannot add a custom request header, and a script from another origin forces a CORS preflight, so the header's presence plus the value check proves the request came from the application. The name `X-CSRF-Token` is the convention most frameworks and the OWASP cheat sheet use, so no client library needs configuration. Optional in 0.3.0 (the `session` scheme is not live); under `session` a missing or wrong token is 403 from slice 029 (rule id defined there — OpenAPI cannot make a header required for one security scheme only, so the document keeps it optional and the service decides); under `demoActor` it is ignored. Declared on every state-changing operation except `logout`, which takes `CsrfTokenRequired`; not on `seedDemo` (demo only). */
-                "X-CSRF-Token"?: components["parameters"]["CsrfToken"];
-                /** @description ETag of the resource the client last saw. Mismatch yields 412. Optional outside the operations explicitly using `IfMatchRequired`. `deliverQuestion` retains its optional check until the answer-version hash is introduced in slice 049. */
-                "If-Match"?: components["parameters"]["IfMatch"];
-            };
-            path: {
-                /** @description Id of the meeting (Jahrgang), `Meeting.id` */
-                meetingId: components["parameters"]["MeetingId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    ETag: components["headers"]["ETagRequired"];
-                    "X-Server-Time": components["headers"]["X-Server-Time"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConfigFreeze"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
-            408: components["responses"]["RequestTimeout"];
-            409: components["responses"]["Conflict"];
-            412: components["responses"]["PreconditionFailed"];
             413: components["responses"]["PayloadTooLarge"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];

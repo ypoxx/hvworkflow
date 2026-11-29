@@ -1,4 +1,1 @@
-[
-  {"operationId":"createMeeting","reason":"Vertrag 0.3.0 (Scheibe 023): Jahrgang anlegen/klonen mit admin.meetings.manage; Kern in 040; Lane service seit takt-011; wird mit Scheibe 040 ausgeübt und entfernt","slice":"040","expires":"2026-11-25"},
-  {"operationId":"freezeMeetingConfig","reason":"Vertrag 0.3.0 (Scheibe 023): Konfigurationsfreeze ConfigFrozen mit admin.config.freeze (Rechtekonzept: eingefrorener Snapshot je Jahrgang); Kern in 040; Lane service seit takt-011; wird mit Scheibe 040 ausgeübt und entfernt","slice":"040","expires":"2026-11-25"}
-]
+[]

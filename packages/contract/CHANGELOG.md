@@ -10,6 +10,35 @@ contract change without a version bump and a section here, and refuses an expire
 
 Each entry names the slice that implements it in core, seed, web or e2e.
 
+## [0.4.7] - 2026-11-29
+
+Patch step of the 0.4 cycle (takt-062). It removes two operations that were pre-declared in 0.3.0 (Scheibe 023)
+for slice 040 and never implemented: no service route, no core command, no interface call and no test that hit the
+service ever existed, so no client could depend on them, and the patch level suffices. Their entries in
+`allowlist.json` expired on 2026-11-25 and turned check (d) of the contract gate red for every branch; the owner
+chose removal over a later deadline (29.11.2026). Both operations come back with the slice that builds them (040),
+as a contract step before its core code (AGENTS.md rule 6). Rights do not change: `ROLE_PERMISSIONS` stays as it is,
+and the permission identifiers stay in `Permission`.
+
+### Removed
+
+- **`createMeeting`** (`POST /meetings`, pre-declared since 0.3.0 for slice 040) and its request body
+  **`MeetingCreate`**, which nothing else referenced. `GET /meetings` (`listMeetings`) stays.
+- **`freezeMeetingConfig`** (`POST /meetings/{meetingId}/config-freeze`, pre-declared since 0.3.0 for slice 040)
+  and its response **`ConfigFreeze`**, which nothing else referenced.
+- Both entries of **`allowlist.json`**; the list is empty.
+
+### Kept, on purpose
+
+- **`Meeting.clonedFromMeetingId`**, **`Meeting.configFrozenAt`**, **`Meeting.configHash`** (with their
+  `dependentRequired` pair): optional fields of a schema that stays; slice 040 fills them.
+- **`Permission`** values `admin.meetings.manage`, `admin.config.freeze` and `admin.override`: identifiers only
+  ("deny by default until granted"), and the rights table is out of scope for this step.
+- **`Event.type`** values `MeetingCreated` (projected since slice 025, carries the seed's meeting) and
+  `ConfigFrozen` (part of the closed event vocabulary; removing it would narrow the read model for no gain).
+- Prose that names the freeze (`ETagRequired`, `Problem.ruleId` R-ADM-03, the `admin` tag, R-ADM-03 notes on the
+  master-data writes): it describes slice 040's rule, which still applies to that slice.
+
 ## [0.4.6] - 2026-10-06
 
 Additive patch step of the 0.4 cycle, after 0.4.5 of slice 061 (moved from 0.4.5 when 061 part A merged first). The contract step of Scheibe 046 (Nachfragen-Threads),

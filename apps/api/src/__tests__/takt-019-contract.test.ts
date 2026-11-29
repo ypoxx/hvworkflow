@@ -5,10 +5,10 @@ describe('takt-019: additive meeting lifecycle contract', () => {
   const schemas = openapiDoc.components.schemas;
 
   it('declares the new patch without changing the operation surface', () => {
-    expect(openapiDoc.info.version).toBe('0.4.6');
+    expect(openapiDoc.info.version).toBe('0.4.7');
     // 66 operations up to 0.3.12; contract 0.4.0 (slice 043a) pre-declares three refusal operations;
-    // contract 0.4.3 (slice 048) adds forwardQuestion; contract 0.4.5 (slice 061) adds getMeetingCockpit; contract 0.4.6 (slice 046) adds no operation.
-    expect(Object.keys(operations)).toHaveLength(71);
+    // contract 0.4.3 (slice 048) adds forwardQuestion; contract 0.4.5 (slice 061) adds getMeetingCockpit; contract 0.4.6 (slice 046) adds no operation; contract 0.4.7 (takt-062) removes the never built createMeeting and freezeMeetingConfig (back with slice 040).
+    expect(Object.keys(operations)).toHaveLength(69);
     expect(schemas.MeetingStatus.enum).toEqual(['preparation', 'running', 'closed']);
     expect(schemas.MeetingStatus.description).toMatch(/MeetingCreated[\s\S]*MeetingStarted[\s\S]*MeetingClosed/);
     expect(schemas.MeetingStatus.description).toMatch(/DebateClosed[\s\S]*does not close/i);
