@@ -3,7 +3,7 @@
 **Status:** review · **Risikoklasse:** hoch (Secrets-Kontrolle und Lieferkette, Leitplanken §4; Eingriff in ein Tor)
 · **Lane:** infra · **Perspektive:** Security
 **Regeln:** AGENTS.md R2, R3, R11, R12; docs/agentische-entwicklung-plan.md 6.4 (012); Vorgänger takt-021, takt-051
-**Depends on:** – · **Glossar: neue Begriffe:** nein
+**Depends on:** takt-062 (gleiche PR, siehe unten) · **Glossar: neue Begriffe:** nein
 
 ## Anlass
 
@@ -33,7 +33,8 @@ nur zusammen wird die Nacht grün.
 1. `scripts/gitleaks.toml`: die globale Allowlist bekommt drei weitere **wörtliche, verankerte Zeilen** (Marker,
    Prop, Spec-Zeile), wie bei takt-021. Die Bindestriche in den Literalen sind im Regex maskiert, damit die
    Allowlist-Zeilen selbst nicht wie ein Schlüssel aussehen.
-2. Alle gemeldeten Advisories durch **Patch-Updates innerhalb der bestehenden Versionsbereiche** schließen:
+2. Alle gemeldeten Advisories durch **Updates innerhalb der bestehenden Caret-Bereiche** schließen (meist Patch-Stände;
+   `vite` löst auf 8.3.8 auf, also einen Minor-Schritt, und zieht über rolldown `@oxc-project/types` 0.148 → 0.156 nach):
    Mindestversionen `hono` ^4.13.16, `@hono/node-server` ^2.1.6, `zod` 4.6.6 (exakt gepinnt wie bisher),
    `vite` ^8.2.4, `vitest` ^4.1.12; transitive `fast-uri`, `source-map-js`, `@vitest/mocker`, `js-yaml` (über
    `@redocly/openapi-core` 1.34.24) per Lockfile-Aktualisierung. Das Mindestalter von 7 Tagen
@@ -47,8 +48,10 @@ nur zusammen wird die Nacht grün.
   Negativkontrollen unten.
 - **T-Q-T-03** (Agent macht die eigene Arbeit grün, indem er Tore ändert): deshalb nur wörtliche Zeilen, keine
   Muster, keine Pfade, keine Fingerabdruckliste; Review in frischem Kontext.
-- **Lieferkette:** Updates nur auf Patch-Stände, die das Mindestalter erfüllen; Lockfile über `pnpm install
-  --frozen-lockfile` in CI geprüft.
+- **Lieferkette:** Updates nur innerhalb der Caret-Bereiche und nur auf Stände, die das Mindestalter erfüllen; Lockfile
+  über `pnpm install --frozen-lockfile` in CI geprüft. Neu im Lockfile, alle optional und nur für wasm32 (auf linux-x64
+  nicht installiert): `@rolldown/binding-wasm32-wasi`, `@napi-rs/wasm-runtime`, `@emnapi/core` und `@emnapi/runtime`
+  (beide 2.0.0-beta.2), `@emnapi/wasi-threads`, `@tybys/wasm-util`.
 - **Missbrauchsfall (wie takt-021):** spätere unbemerkte Erweiterung der Allowlist. Erkennung: `scripts/**` muss in
   „Files allowed“ stehen (Tor `slice-scope`), jede Änderung an `scripts/gitleaks.toml` läuft durch Review.
 
@@ -57,10 +60,16 @@ nur zusammen wird die Nacht grün.
 - Keine Änderung an `nightly.yml` oder `gates.yml`; kein Abschalten der Nacht.
 - Kein Löschen alter Arbeitszweige (Löschen entfernter Zweige ist dem Orchestrator nicht erlaubt; Entscheidung des
   Eigentümers). Die Allowlist wirkt unabhängig davon.
-- Keine Major- oder Minor-Sprünge über das hinaus, was der Patch-Bereich ohnehin auflöst; keine Umbenennung der
+- Keine Major-Sprünge, keine Änderung der Versionsbereiche über die Mindestversionen hinaus; keine Umbenennung der
   Testmarker; kein Deployment (alle Commits mit `[skip netlify]`).
 
 ## Files allowed
+
+Diese Scheibe läuft in **einer PR mit takt-062** (Vertrag 0.4.7, eigene Spec und eigenes Review): Seit dem 25.11. ist
+das Vertragstor für jede PR rot (abgelaufene Allowlist), und ohne die Updates hier ist `pnpm audit` für jede PR rot.
+Keine der beiden Scheiben kann allein grün werden. Das Tor `slice-scope` kennt eine Spec je Zweig; deshalb stehen die
+Dateien von takt-062 hier, ausdrücklich als solche gekennzeichnet.
+
 
 - `docs/slices/takt-061-nightly-gruen.md`
 - `scripts/gitleaks.toml`
@@ -70,6 +79,16 @@ nur zusammen wird die Nacht grün.
 - `apps/web/package.json`
 - `packages/domain/package.json`
 - `pnpm-lock.yaml`
+- aus takt-062 (`docs/slices/takt-062-vertrag-040-vorab-entfernt.md`):
+  - `docs/slices/takt-062-vertrag-040-vorab-entfernt.md`
+  - `packages/contract/openapi.yaml`
+  - `packages/contract/package.json`
+  - `packages/contract/CHANGELOG.md`
+  - `packages/contract/allowlist.json`
+  - `packages/contract/src/types.ts`
+  - `apps/api/src/__tests__/limits034a.test.ts`
+  - `apps/api/src/__tests__/contract.test.ts`
+  - `apps/api/src/__tests__/takt-019-contract.test.ts`
 
 ## Akzeptanz
 
