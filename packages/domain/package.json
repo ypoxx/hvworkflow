@@ -18,7 +18,7 @@
     "@types/node": "^24.13.3",
     "oxlint": "^1.79.0",
     "typescript": "~6.0.2",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   },
   "dependencies": {
     "@noble/hashes": "2.0.1"

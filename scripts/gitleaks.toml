@@ -21,10 +21,22 @@ useDefault = true
 # so a path restriction cannot be combined here; the exact-line regex needs none. The allowlist is
 # global (all rules, all paths); that is harmless because only these two fixed lines can match. Full history: 2
 # findings before, 0 after; negative controls in the spec.
+#
+# takt-061: the nightly was red again from 04.10.2026 on, with five more `generic-api-key` false
+# positives, all in commits that live only on old work branches (the squash merges on the
+# integration branch do not carry these lines): a synthetic refusal-justification marker bound to a
+# `SECRET` constant in three slice-045 tests (it proves the internal justification never reaches the
+# stage), and the split-pane storage key of the focus view, once as a JSX prop (slice 054) and once
+# quoted in that slice's spec. Same approach as takt-021: exact lines, anchored. The hyphens in the
+# literals are escaped so that these regex lines themselves do not look like a key to the scanner.
+# Full history incl. all remote branches: 5 findings before, 0 after; negative controls in the spec.
 [allowlist]
-description = "Two known browser-storage key names, exact lines, not credentials"
+description = "Known storage-key names and synthetic test markers, exact lines, not credentials"
 regexTarget = "line"
 regexes = [
   '''^\s*const COLLAPSE_KEY = 'hv-nav-collapsed-v1';\s*$''',
   '''^\s*const STAGE_CONTRAST_KEY = 'hv-stage-contrast-v1';\s*$''',
+  '''^\s*const SECRET = 'GEHEIME\-BEGRUENDUNG\-045';\s*$''',
+  '''^\s*storageKey="hv\-focus\-split\-v1"\s*$''',
+  '''^\s*\(`storageKey="hv\-focus\-split\-v1"`\) mit der Liste links und dem Detail rechts\. Keine Filterleiste, kein Suchfeld, keine$''',
 ]
