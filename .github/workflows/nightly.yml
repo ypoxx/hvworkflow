@@ -4,8 +4,6 @@
 # fast version of each on every push/PR; this is the full sweep.
 name: nightly
 on:
-  schedule:
-    - cron: '17 3 * * *' # daily, off peak hours; avoids the top of the hour with everyone else's cron
   workflow_dispatch:
 permissions:
   contents: read
